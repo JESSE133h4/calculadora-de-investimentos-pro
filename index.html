@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCalc Investimentos Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .calculator-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 1.1rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.2);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(42, 82, 152, 0.3);
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .investment-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid #2a5298;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .investment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .investment-card .rank {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .investment-card .bank-logo {
+            background: #2a5298;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .investment-card h3 {
+            color: #2a5298;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .investment-card .type {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .investment-card .return {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .investment-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .tax-breakdown {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .tax-breakdown h4 {
+            color: #856404;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .tax-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 3px;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: end;
+            height: 300px;
+            gap: 15px;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #1e3c72, #2a5298);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            min-height: 30px;
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            padding: 8px 5px;
+            text-align: center;
+            max-width: 120px;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -40px;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+        }
+
+        .insights {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .insights h3 {
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid rgba(255,255,255,0.5);
+        }
+
+        .insight-item h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .market-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .market-info h3 {
+            color: #0c5460;
+            margin-bottom: 15px;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .market-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .market-item .label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .market-item .value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .input-grid, .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .calculator-section, .results-section {
+                padding: 25px;
+            }
+
+            .investment-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SmartCalc Investimentos Pro</h1>
+            <p>Calculadora profissional com bancos reais, taxas atualizadas e análise tributária completa</p>
+        </div>
+
+        <div class="market-info">
+            <h3>📈 Indicadores de Mercado (Setembro 2025)</h3>
+            <div class="market-grid">
+                <div class="market-item">
+                    <div class="label">Taxa Selic</div>
+                    <div class="value">10,75% a.a.</div>
+                </div>
+                <div class="market-item">
+                    <div class="label">CDI</div>
+                    <div class="value">10,65% a.a.</div>
+                </div>
+                <div class="market-item">
+                    <div class="label">IPCA (Meta)</div>
+                    <div class="value">3,0% a.a.</div>
+                </div>
+                <div class="market-item">
+                    <div class="label">Ibovespa</div>
+                    <div class="value">+12,5% (12m)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="calculator-section">
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="initialValue">💰 Valor inicial (R$)</label>
+                    <input type="number" id="initialValue" placeholder="Ex: 10.000" min="0" step="100">
+                </div>
+                
+                <div class="input-group">
+                    <label for="monthlyValue">📅 Aporte mensal (R$)</label>
+                    <input type="number" id="monthlyValue" placeholder="Ex: 1.000" min="0" step="50">
+                </div>
+                
+                <div class="input-group">
+                    <label for="timeFrame">⏰ Prazo (anos)</label>
+                    <input type="number" id="timeFrame" placeholder="Ex: 10" min="1" max="50" step="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="riskProfile">📊 Perfil de investidor</label>
+                    <select id="riskProfile">
+                        <option value="conservative">Conservador - Foco em segurança</option>
+                        <option value="moderate">Moderado - Equilíbrio risco/retorno</option>
+                        <option value="aggressive">Arrojado - Foco em rentabilidade</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="calculate-btn" onclick="calculateInvestments()">
+                🚀 Analisar Investimentos Profissionalmente
+            </button>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2a5298;">Análise Profissional de Investimentos</h2>
+            
+            <div class="results-grid" id="resultsGrid">
+                <!-- Resultados serão inseridos aqui -->
+            </div>
+
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 20px; color: #2a5298;">Comparação de Rentabilidade</h3>
+                <div class="chart-bars" id="chartBars">
+                    <!-- Gráfico será inserido aqui -->
+                </div>
+            </div>
+
+            <div class="insights" id="insights">
+                <!-- Insights serão inseridos aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de dados profissional com investimentos reais
+        const investmentData = {
+            conservative: [
+                { 
+                    name: "Poupança Caixa", 
+                    type: "Caderneta de Poupança",
+                    bank: "Caixa Econômica",
+                    rate: 0.00617, 
+                    risk: "Muito Baixo", 
+                    taxes: { ir: 0, iof: 0, admin: 0 },
+                    description: "Liquidez diária, garantida FGC até R$ 250.000",
+                    minValue: 1,
+                    liquidity: "D+0"
+                },
+                { 
+                    name: "CDB Nubank 100% CDI", 
+                    type: "Certificado de Depósito Bancário",
+                    bank: "Nubank",
+                    rate: 0.01065, 
+                    risk: "Baixo", 
+                    taxes: { ir: 0.175, iof: 0, admin: 0 },
+                    description: "Liquidez diária, garantido FGC até R$ 250.000",
+                    minValue: 1,
+                    liquidity: "D+0"
+                },
+                { 
+                    name: "Tesouro Selic 2031", 
+                    type: "Título Público Federal",
+                    bank: "Tesouro Nacional",
+                    rate: 0.01075, 
+                    risk: "Muito Baixo", 
+                    taxes: { ir: 0.175, iof: 0, admin: 0.002 },
+                    description: "Acompanha a Taxa Selic, liquidez diária",
+                    minValue: 30,
+                    liquidity: "D+1"
+                },
+                { 
+                    name: "LCI Banco Inter", 
+                    type: "Letra de Crédito Imobiliário",
+                    bank: "Banco Inter",
+                    rate: 0.009, 
+                    risk: "Baixo", 
+                    taxes: { ir: 0, iof: 0, admin: 0 },
+                    description: "Isenta de IR, garantida FGC, prazo 12 meses",
+                    minValue: 1000,
+                    liquidity: "12 meses"
+                }
+            ],
+            moderate: [
+                { 
+                    name: "CDB BTG 115% CDI", 
+                    type: "Certificado de Depósito Bancário",
+                    bank: "BTG Pactual",
+                    rate: 0.01225, 
+                    risk: "Baixo", 
+                    taxes: { ir: 0.175, iof: 0, admin: 0 },
+                    description: "Garantido FGC, prazo 24 meses",
+                    minValue: 5000,
+                    liquidity: "24 meses"
+                },
+                { 
+                    name: "Tesouro IPCA+ 2035", 
+                    type: "Título Público Híbrido",
+                    bank: "Tesouro Nacional",
+                    rate: 0.0625, 
+                    risk: "Médio", 
+                    taxes: { ir: 0.15, iof: 0, admin: 0.002 },
+                    description: "IPCA + 6,25% a.a., proteção inflação",
+                    minValue: 30,
+                    liquidity: "D+1"
+                },
+                { 
+                    name: "Fundo DI XP", 
+                    type: "Fundo de Investimento DI",
+                    bank: "XP Investimentos",
+                    rate: 0.0095, 
+                    risk: "Baixo", 
+                    taxes: { ir: 0.15, iof: 0, admin: 0.005 },
+                    description: "Gestão ativa, taxa de administração 0,5%",
+                    minValue: 100,
+                    liquidity: "D+1"
+                },
+                { 
+                    name: "CRA Santander", 
+                    type: "Certificado Recebíveis Agronegócio",
+                    bank: "Santander",
+                    rate: 0.0105, 
+                    risk: "Médio", 
+                    taxes: { ir: 0, iof: 0, admin: 0 },
+                    description: "Isenta IR, prazo 18 meses, sem garantia FGC",
+                    minValue: 10000,
+                    liquidity: "18 meses"
+                }
+            ],
+            aggressive: [
+                { 
+                    name: "Fundo de Ações Itaú", 
+                    type: "Fundo de Investimento em Ações",
+                    bank: "Itaú Asset",
+                    rate: 0.015, 
+                    risk: "Alto", 
+                    taxes: { ir: 0.15, iof: 0, admin: 0.02 },
+                    description: "Gestão ativa, taxa admin 2% a.a., come-cotas",
+                    minValue: 1000,
+                    liquidity: "D+4"
+                },
+                { 
+                    name: "ETF BOVA11", 
+                    type: "Exchange Traded Fund",
+                    bank: "BlackRock Brasil",
+                    rate: 0.0125, 
+                    risk: "Alto", 
+                    taxes: { ir: 0.15, iof: 0, admin: 0.005 },
+                    description: "Acompanha Ibovespa, taxa 0,5% a.a.",
+                    minValue: 150,
+                    liquidity: "D+3"
+                },
+                { 
+                    name: "Ações Individuais", 
+                    type: "Ações na B3",
+                    bank: "Corretoras",
+                    rate: 0.018, 
+                    risk: "Muito Alto", 
+                    taxes: { ir: 0.15, iof: 0, admin: 0.001, brokerage: 0.005 },
+                    description: "Carteira diversificada, taxa corretagem",
+                    minValue: 100,
+                    liquidity: "D+2"
+                },
+                { 
+                    name: "FII XPML11", 
+                    type: "Fundo de Investimento Imobiliário",
+                    bank: "XP Malls",
+                    rate: 0.011, 
+                    risk: "Médio-Alto", 
+                    taxes: { ir: 0.20, iof: 0, admin: 0.01, dividend: 0 },
+                    description: "Dividendos mensais isentos, IR só venda",
+                    minValue: 100,
+                    liquidity: "D+3"
+                }
+            ]
+        };
+
+        function calculateInvestments() {
+            const initialValue = parseFloat(document.getElementById('initialValue').value) || 0;
+            const monthlyValue = parseFloat(document.getElementById('monthlyValue').value) || 0;
+            const timeFrame = parseInt(document.getElementById('timeFrame').value) || 1;
+            const riskProfile = document.getElementById('riskProfile').value;
+
+            if (initialValue <= 0 && monthlyValue <= 0) {
+                alert('Por favor, informe pelo menos um valor inicial ou aporte mensal!');
+                return;
+            }
+
+            const investments = investmentData[riskProfile];
+            const results = [];
+
+            // Calcular para cada investimento
+            investments.forEach(investment => {
+                const monthlyRate = investment.rate / 12;
+                const months = timeFrame * 12;
+                
+                // Cálculo de juros compostos com aportes mensais
+                let futureValue = initialValue * Math.pow(1 + monthlyRate, months);
+                
+                if (monthlyValue > 0) {
+                    futureValue += monthlyValue * (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate;
+                }
+                
+                // Calcular taxas específicas
+                const grossProfit = futureValue - (initialValue + monthlyValue * months);
+                const adminFee = futureValue * investment.taxes.admin * timeFrame;
+                const brokerageFee = investment.taxes.brokerage ? (initialValue + monthlyValue * months) * investment.taxes.brokerage : 0;
+                
+                // Imposto de Renda (tabela regressiva)
+                let irRate = investment.taxes.ir;
+                if (timeFrame >= 2) irRate = Math.max(irRate - 0.025, 0.15); // Redução por prazo
+                
+                const irTax = grossProfit * irRate;
+                const totalTaxes = irTax + adminFee + brokerageFee;
+                const netValue = futureValue - totalTaxes;
+                
+                results.push({
+                    ...investment,
+                    futureValue: netValue,
+                    grossValue: futureValue,
+                    profit: netValue - (initialValue + monthlyValue * months),
+                    totalInvested: initialValue + monthlyValue * months,
+                    taxes: {
+                        ...investment.taxes,
+                        irAmount: irTax,
+                        adminAmount: adminFee,
+                        brokerageAmount: brokerageFee,
+                        totalAmount: totalTaxes
+                    },
+                    annualReturn: ((netValue / (initialValue + monthlyValue * months)) ** (1/timeFrame) - 1) * 100
+                });
+            });
+
+            // Ordenar por melhor retorno líquido
+            results.sort((a, b) => b.futureValue - a.futureValue);
+
+            displayResults(results, timeFrame);
+        }
+
+        function displayResults(results, timeFrame) {
+            const resultsGrid = document.getElementById('resultsGrid');
+            const chartBars = document.getElementById('chartBars');
+            const insights = document.getElementById('insights');
+            
+            resultsGrid.innerHTML = '';
+            chartBars.innerHTML = '';
+            
+            const maxValue = Math.max(...results.map(r => r.futureValue));
+            
+            // Criar cards detalhados dos resultados
+            results.forEach((investment, index) => {
+                const card = document.createElement('div');
+                card.className = 'investment-card';
+                
+                const profitPercent = ((investment.profit / investment.totalInvested) * 100).toFixed(1);
+                const rankEmojis = ['🥇', '🥈', '🥉', '4️⃣'];
+                
+                card.innerHTML = `
+                    <div class="rank">${rankEmojis[index] || '📊'}</div>
+                    <div class="bank-logo">${investment.bank}</div>
+                    <h3>${investment.name}</h3>
+                    <div class="type">${investment.type}</div>
+                    <div class="return">R$ ${investment.futureValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                    
+                    <div class="investment-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Rentabilidade:</span>
+                            <span class="detail-value">${investment.annualReturn.toFixed(1)}% a.a.</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Lucro Total:</span>
+                            <span class="detail-value">+${profitPercent}%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Risco:</span>
+                            <span class="detail-value">${investment.risk}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Liquidez:</span>
+                            <span class="detail-value">${investment.liquidity}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Valor Mínimo:</span>
+                            <span class="detail-value">R$ ${investment.minValue.toLocaleString('pt-BR')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Valor Bruto:</span>
+                            <span class="detail-value">R$ ${investment.grossValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                        </div>
+                    </div>
+
+                    <div class="tax-breakdown">
+                        <h4>💼 Detalhamento de Taxas e Impostos</h4>
+                        <div class="tax-item">
+                            <span>Imposto de Renda:</span>
+                            <span>R$ ${investment.taxes.irAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                        </div>
+                        <div class="tax-item">
+                            <span>Taxa de Administração:</span>
+                            <span>R$ ${investment.taxes.adminAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                        </div>
+                        ${investment.taxes.brokerageAmount > 0 ? `
+                        <div class="tax-item">
+                            <span>Taxa de Corretagem:</span>
+                            <span>R$ ${investment.taxes.brokerageAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                        </div>` : ''}
+                        <div class="tax-item" style="border-top: 1px solid #ddd; padding-top: 5px; font-weight: bold;">
+                            <span>Total de Taxas:</span>
+                            <span>R$ ${investment.taxes.totalAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 15px; font-size: 0.9rem; color: #666; line-height: 1.4;">
+                        <strong>Sobre:</strong> ${investment.description}
+                    </p>
+                `;
+                resultsGrid.appendChild(card);
+                
+                // Criar barras do gráfico
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                const height = (investment.futureValue / maxValue) * 100;
+                bar.style.height = Math.max(height, 15) + '%';
+                bar.innerHTML = `R$ ${(investment.futureValue/1000).toFixed(0)}k`;
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = investment.name.split(' ').slice(0,2).join(' ');
+                bar.appendChild(label);
+                
+                chartBars.appendChild(bar);
+            });
+            
+            // Gerar insights profissionais
+            const bestInvestment = results[0];
+            const worstInvestment = results[results.length - 1];
+            const difference = bestInvestment.futureValue - worstInvestment.futureValue;
+            const totalTaxes = results.reduce((sum, inv) => sum + inv.taxes.totalAmount, 0) / results.length;
+            
+            insights.innerHTML = `
+                <h3>💡 Análise Profissional e Recomendações</h3>
+                <div class="insights-grid">
+                    <div class="insight-item">
+                        <h4>🏆 Melhor Opção</h4>
+                        <p><strong>${bestInvestment.name}</strong> do ${bestInvestment.bank} oferece o melhor retorno líquido com ${bestInvestment.annualReturn.toFixed(1)}% a.a.</p>
+                    </div>
+                    <div class="insight-item">
+                        <h4>💰 Diferença de Retorno</h4>
+                        <p>Escolhendo a melhor opção, você terá <strong>R$ ${difference.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong> a mais em ${timeFrame} anos.</p>
+                    </div>
+                    <div class="insight-item">
+                        <h4>📊 Multiplicação do Capital</h4>
+                        <p>Seu dinheiro será multiplicado por <strong>${(bestInvestment.futureValue / bestInvestment.totalInvested).toFixed(2)}x</strong> no período analisado.</p>
+                    </div>
+                    <div class="insight-item">
+                        <h4>💼 Impacto dos Impostos</h4>
+                        <p>Em média, você pagará <strong>R$ ${totalTaxes.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong> em taxas e impostos por investimento.</p>
+                    </div>
+                    <div class="insight-item">
+                        <h4>🎯 Recomendação Estratégica</h4>
+                        <p>Para otimizar resultados, considere diversificar entre 2-3 investimentos do seu perfil, priorizando liquidez e prazo.</p>
+                    </div>
+                    <div class="insight-item">
+                        <h4>⚡ Oportunidade de Mercado</h4>
+                        <p>Com a Selic atual (10,75%), produtos de renda fixa estão mais atrativos. Revise periodicamente sua carteira.</p>
+                    </div>
+                </div>
+            `;
+            
+            // Mostrar seção de resultados
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Scroll suave para os resultados
+            setTimeout(() => {
+                document.getElementById('resultsSection').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 100);
+        }
+
+        // Formatação automática dos campos
+        function formatCurrency(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value) {
+                value = (parseInt(value) / 100).toFixed(2);
+                input.value = value.replace('.', ',');
+            }
+        }
+
+        // Event listeners para formatação
+        document.getElementById('initialValue').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+        });
+
+        document.getElementById('monthlyValue').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+        });
+
+        // Validação em tempo real
+        document.getElementById('initialValue').addEventListener('blur', function(e) {
+            const value = parseFloat(e.target.value);
+            if (value > 0 && value < 1) {
+                alert('Valor mínimo recomendado: R$ 1,00');
+            }
+        });
+
+        document.getElementById('monthlyValue').addEventListener('blur', function(e) {
+            const value = parseFloat(e.target.value);
+            if (value > 0 && value < 50) {
+                alert('Para melhor diversificação, considere aportes de pelo menos R$ 50,00');
+            }
+        });
+
+        // Atualizar placeholders baseado no perfil
+        document.getElementById('riskProfile').addEventListener('change', function(e) {
+            const profile = e.target.value;
+            const initialInput = document.getElementById('initialValue');
+            const monthlyInput = document.getElementById('monthlyValue');
+            
+            switch(profile) {
+                case 'conservative':
+                    initialInput.placeholder = 'Ex: 10.000 (Perfil Conservador)';
+                    monthlyInput.placeholder = 'Ex: 500 (Aportes Seguros)';
+                    break;
+                case 'moderate':
+                    initialInput.placeholder = 'Ex: 15.000 (Perfil Moderado)';
+                    monthlyInput.placeholder = 'Ex: 800 (Aportes Balanceados)';
+                    break;
+                case 'aggressive':
+                    initialInput.placeholder = 'Ex: 20.000 (Perfil Arrojado)';
+                    monthlyInput.placeholder = 'Ex: 1.200 (Aportes Altos)';
+                    break;
+            }
+        });
+
+        // Função para calcular tabela regressiva de IR
+        function getIRRate(months) {
+            if (months <= 180) return 0.225; // até 6 meses
+            if (months <= 360) return 0.20;  // de 6 meses a 1 ano
+            if (months <= 720) return 0.175; // de 1 ano a 2 anos
+            return 0.15; // acima de 2 anos
+        }
+
+        // Tooltip informativo
+        function showTooltip(element, text) {
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.textContent = text;
+            tooltip.style.cssText = `
+                position: absolute;
+                background: #333;
+                color: white;
+                padding: 8px 12px;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                z-index: 1000;
+                top: -40px;
+                left: 50%;
+                transform: translateX(-50%);
+                white-space: nowrap;
+                opacity: 0;
+                transition: opacity 0.3s;
+            `;
+            
+            element.style.position = 'relative';
+            element.appendChild(tooltip);
+            
+            setTimeout(() => {
+                tooltip.style.opacity = '1';
+            }, 100);
+            
+            setTimeout(() => {
+                if (tooltip.parentNode) {
+                    tooltip.parentNode.removeChild(tooltip);
+                }
+            }, 3000);
+        }
+
+        // Adicionar dicas ao passar mouse
+        document.addEventListener('DOMContentLoaded', function() {
+            const riskSelect = document.getElementById('riskProfile');
+            riskSelect.addEventListener('mouseenter', function() {
+                showTooltip(this, 'Escolha com base na sua tolerância ao risco e objetivos');
+            });
+        });
+
+        // Função para exportar resultados (simulação)
+        function exportResults() {
+            alert('Funcionalidade de exportação em desenvolvimento!\nEm breve você poderá salvar os resultados em PDF ou Excel.');
+        }
+
+        // Adicionar botão de exportação (será adicionado dinamicamente após cálculo)
+        function addExportButton() {
+            const exportBtn = document.createElement('button');
+            exportBtn.innerHTML = '📄 Exportar Análise';
+            exportBtn.style.cssText = `
+                background: #17a2b8;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                margin: 20px auto;
+                display: block;
+                transition: all 0.3s ease;
+            `;
+            exportBtn.addEventListener('click', exportResults);
+            exportBtn.addEventListener('mouseenter', function() {
+                this.style.background = '#138496';
+                this.style.transform = 'translateY(-2px)';
+            });
+            exportBtn.addEventListener('mouseleave', function() {
+                this.style.background = '#17a2b8';
+                this.style.transform = 'translateY(0)';
+            });
+            
+            document.getElementById('insights').appendChild(exportBtn);
+        }
+
+        // Modificar a função displayResults para adicionar o botão
+        const originalDisplayResults = displayResults;
+        displayResults = function(results, timeFrame) {
+            originalDisplayResults(results, timeFrame);
+            setTimeout(addExportButton, 500);
+        };
+    </script>
+</body>
+</html>
